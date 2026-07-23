@@ -1,19 +1,239 @@
 [
   {
-    "name": "Book Table",
+    "name": "Book Table opens the date calendar",
     "steps": [
       {
+        "send": { "callback": "booking:start" },
+        "expect": [
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "Choose a date for your table:"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "End-to-end booking flow with confirmation and reminder",
+    "steps": [
+      {
+        "send": { "callback": "booking:start" },
+        "expect": [
+          {
+            "method": "editMessageText",
+            "payload": { "text": "Choose a date for your table:" }
+          }
+        ]
+      },
+      {
+        "send": { "callback": "bk:d:2026-07-23" },
+        "expect": [
+          {
+            "method": "editMessageText",
+            "payload": { "text": "Times on Today:" }
+          }
+        ]
+      },
+      {
+        "send": { "callback": "bk:t:12:00" },
+        "expect": [
+          {
+            "method": "editMessageText",
+            "payload": { "text": "How many guests?" }
+          }
+        ]
+      },
+      {
+        "send": { "callback": "bk:p:2" },
+        "expect": [
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "Confirm: Today at 12:00, party of 2."
+            }
+          }
+        ]
+      },
+      {
+        "send": { "callback": "bk:confirm" },
         "expect": [
           {
             "method": "sendMessage",
             "payload": {
-              "text": "Initiates booking flow with calendar/time selection"
+              "text": "Reminder: your table is in 2 hours — Today at 12:00, party of 2. Code 000001."
+            }
+          },
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "You're booked for Today at 12:00, party of 2.\nCode 000001.\n\nWe'll remind you 2 hours before. Use the buttons to reschedule or cancel."
             }
           }
-        ],
-        "send": {
-          "callback": "booking:start"
-        }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "My bookings empty state",
+    "steps": [
+      {
+        "send": { "callback": "booking:mine" },
+        "expect": [
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "No upcoming bookings — tap Book table to reserve one."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "No tables free shows a clear empty state for a packed slot path",
+    "steps": [
+      {
+        "send": { "callback": "booking:start" },
+        "expect": [
+          {
+            "method": "editMessageText",
+            "payload": { "text": "Choose a date for your table:" }
+          }
+        ]
+      },
+      {
+        "send": { "callback": "bk:d:2026-07-24" },
+        "expect": [
+          {
+            "method": "editMessageText",
+            "payload": { "text": "Times on Tomorrow:" }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Cancel booking workflow",
+    "steps": [
+      {
+        "send": { "callback": "booking:start" },
+        "expect": [{ "method": "editMessageText" }]
+      },
+      {
+        "send": { "callback": "bk:d:2026-07-23" },
+        "expect": [{ "method": "editMessageText" }]
+      },
+      {
+        "send": { "callback": "bk:t:12:30" },
+        "expect": [{ "method": "editMessageText" }]
+      },
+      {
+        "send": { "callback": "bk:p:2" },
+        "expect": [{ "method": "editMessageText" }]
+      },
+      {
+        "send": { "callback": "bk:confirm" },
+        "expect": [
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "You're booked for Today at 12:30, party of 2.\nCode 000001.\n\nWe'll remind you 2 hours before. Use the buttons to reschedule or cancel."
+            }
+          }
+        ]
+      },
+      {
+        "send": { "callback": "bk:cx:000001" },
+        "expect": [
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "Cancel 000001 (Today at 12:30)?"
+            }
+          }
+        ]
+      },
+      {
+        "send": { "callback": "bk:cxok:000001" },
+        "expect": [
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "Cancelled 000001. Hope to see you another time."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Reschedule booking workflow",
+    "steps": [
+      {
+        "send": { "callback": "booking:start" },
+        "expect": [{ "method": "editMessageText" }]
+      },
+      {
+        "send": { "callback": "bk:d:2026-07-23" },
+        "expect": [{ "method": "editMessageText" }]
+      },
+      {
+        "send": { "callback": "bk:t:13:00" },
+        "expect": [{ "method": "editMessageText" }]
+      },
+      {
+        "send": { "callback": "bk:p:2" },
+        "expect": [{ "method": "editMessageText" }]
+      },
+      {
+        "send": { "callback": "bk:confirm" },
+        "expect": [
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "You're booked for Today at 13:00, party of 2.\nCode 000001.\n\nWe'll remind you 2 hours before. Use the buttons to reschedule or cancel."
+            }
+          }
+        ]
+      },
+      {
+        "send": { "callback": "bk:rs:000001" },
+        "expect": [
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "Reschedule 000001 — choose a new date:"
+            }
+          }
+        ]
+      },
+      {
+        "send": { "callback": "bk:d:2026-07-23" },
+        "expect": [{ "method": "editMessageText" }]
+      },
+      {
+        "send": { "callback": "bk:t:14:00" },
+        "expect": [
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "Reschedule to Today at 14:00 for party of 2?"
+            }
+          }
+        ]
+      },
+      {
+        "send": { "callback": "bk:confirm" },
+        "expect": [
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "Updated. You're now booked for Today at 14:00, party of 2.\nCode 000001."
+            }
+          }
+        ]
       }
     ]
   }

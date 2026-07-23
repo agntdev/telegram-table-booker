@@ -1,19 +1,142 @@
 [
   {
-    "name": "Owner Dashboard",
+    "name": "Owner Dashboard offers claim when unset",
     "steps": [
       {
+        "send": { "callback": "owner:dashboard" },
         "expect": [
           {
-            "method": "sendMessage",
+            "method": "editMessageText",
             "payload": {
-              "text": "Displays today’s capacity, bookings, and configuration options"
+              "text": "No owner is set yet. Claim this restaurant to configure tables, hours, and bookings."
             }
           }
-        ],
-        "send": {
-          "callback": "owner:dashboard"
-        }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Owner capacity summary display",
+    "steps": [
+      {
+        "send": { "callback": "owner:dashboard" },
+        "expect": [
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "No owner is set yet. Claim this restaurant to configure tables, hours, and bookings."
+            }
+          }
+        ]
+      },
+      {
+        "send": { "callback": "owner:claim" },
+        "expect": [
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "Owner dashboard · Today\n\n0 confirmed today · 0/14 seats held\n0 no-show · 0 cancelled\nOpen 12:00–22:00 · 4 tables\nTimezone UTC"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "No-show flagging workflow",
+    "steps": [
+      {
+        "send": { "callback": "owner:claim" },
+        "expect": [{ "method": "editMessageText" }]
+      },
+      {
+        "send": { "callback": "booking:start" },
+        "expect": [{ "method": "editMessageText" }]
+      },
+      {
+        "send": { "callback": "bk:d:2026-07-23" },
+        "expect": [{ "method": "editMessageText" }]
+      },
+      {
+        "send": { "callback": "bk:t:12:00" },
+        "expect": [{ "method": "editMessageText" }]
+      },
+      {
+        "send": { "callback": "bk:p:2" },
+        "expect": [{ "method": "editMessageText" }]
+      },
+      {
+        "send": { "callback": "bk:confirm" },
+        "expect": [
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "You're booked for Today at 12:00, party of 2.\nCode 000001.\n\nWe'll remind you 2 hours before. Use the buttons to reschedule or cancel."
+            }
+          }
+        ]
+      },
+      {
+        "send": { "callback": "owner:noshow" },
+        "expect": [
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "Tap a booking to mark it as no-show:"
+            }
+          }
+        ]
+      },
+      {
+        "send": { "callback": "owner:ns:000001" },
+        "expect": [
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "Marked 000001 as no-show."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Owner opening hours view",
+    "steps": [
+      {
+        "send": { "callback": "owner:claim" },
+        "expect": [{ "method": "editMessageText" }]
+      },
+      {
+        "send": { "callback": "owner:hours" },
+        "expect": [
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "Opening hours\n12:00–22:00\nDays: Sun, Mon, Tue, Wed, Thu, Fri, Sat\nSitting 120 min · slots every 30 min\nAdvance notice 2h · timezone UTC"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Owner tables inventory view",
+    "steps": [
+      {
+        "send": { "callback": "owner:claim" },
+        "expect": [{ "method": "editMessageText" }]
+      },
+      {
+        "send": { "callback": "owner:tables" },
+        "expect": [
+          {
+            "method": "editMessageText",
+            "payload": {
+              "text": "Tables (4)\n· T1 · 2 seats\n· T2 · 2 seats\n· T3 · 4 seats\n· T4 · 6 seats"
+            }
+          }
+        ]
       }
     ]
   }

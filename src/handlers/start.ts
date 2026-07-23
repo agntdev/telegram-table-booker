@@ -2,22 +2,31 @@ import { Composer } from "grammy";
 import type { Ctx } from "../bot.js";
 import { mainMenuKeyboard } from "../toolkit/index.js";
 
-// The /start handler renders the bot's MAIN MENU — the primary way users operate
-// a button-first bot. A feature adds its own button by calling
-// `registerMainMenuItem(...)` in its own `src/handlers/<slug>.ts`; this handler
-// renders whatever is registered (plus a Help button), so you do NOT edit this
-// file to add a feature. Send ONE message — no placeholder line above the menu.
+// Main menu — features register their own buttons via registerMainMenuItem.
 const composer = new Composer<Ctx>();
 
-const WELCOME = "👋 Welcome! Tap a button below to get started.";
+export const WELCOME =
+  "Welcome to Table Booker. Reserve a table or open the owner dashboard from the menu below.";
 
 composer.command("start", async (ctx) => {
+  // Clear any half-finished flow when returning home.
+  ctx.session.flow = undefined;
+  ctx.session.draftDate = undefined;
+  ctx.session.draftTime = undefined;
+  ctx.session.draftParty = undefined;
+  ctx.session.draftRef = undefined;
+  ctx.session.draftTableId = undefined;
   await ctx.reply(WELCOME, { reply_markup: mainMenuKeyboard() });
 });
 
-// "Back to menu" — re-render the main menu in place from any sub-view.
 composer.callbackQuery("menu:main", async (ctx) => {
   await ctx.answerCallbackQuery();
+  ctx.session.flow = undefined;
+  ctx.session.draftDate = undefined;
+  ctx.session.draftTime = undefined;
+  ctx.session.draftParty = undefined;
+  ctx.session.draftRef = undefined;
+  ctx.session.draftTableId = undefined;
   await ctx.editMessageText(WELCOME, { reply_markup: mainMenuKeyboard() });
 });
 
