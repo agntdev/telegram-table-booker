@@ -1,12 +1,28 @@
 import { Composer } from "grammy";
 import { createBot, type BotContext, type CreateBotOptions } from "./toolkit/index.js";
 import type { StorageAdapter } from "grammy";
+import { initKv } from "./lib/kv.js";
 
-// The per-chat session shape (ephemeral conversation state only). Extend as the
-// bot grows. Durable domain data must NOT live here — use the toolkit's
-// persistent storage (see AGENTS.md).
+// Ephemeral conversation state only. Durable domain data lives in lib/kv.
 export interface Session {
-  // example: step?: "awaiting_amount";
+  /** Active multi-step flow. */
+  flow?:
+    | "book"
+    | "reschedule"
+    | "owner_open"
+    | "owner_close"
+    | "owner_tz"
+    | "owner_table_seats"
+    | "guest_name"
+    | "guest_phone";
+  draftDate?: string;
+  draftTime?: string;
+  draftParty?: number;
+  /** Booking ref when rescheduling. */
+  draftRef?: string;
+  /** Pending table id when editing seats. */
+  draftTableId?: string;
+  expiresAt?: number;
 }
 
 export type Ctx = BotContext<Session>;
@@ -43,6 +59,10 @@ export interface BuildBotOptions {
  * build-time manifest because Workers has no filesystem.
  */
 export async function buildBot(token: string, opts: BuildBotOptions = {}) {
+  // Isolate durable in-memory data per bot instance (dialog specs call buildBot
+  // once per spec). Redis-backed data is left alone.
+  initKv();
+
   const bot = createBot<Session>(token, {
     initial: () => ({}),
     storage: opts.storage,
@@ -66,7 +86,7 @@ export async function buildBot(token: string, opts: BuildBotOptions = {}) {
  * import graph at upload and rejects any static node:* import, even one whose
  * code never runs.
  */
-async function loadHandlersFromDisk(): Promise<Composer<Ctx>[] > {
+async function loadHandlersFromDisk(): Promise<Composer<Ctx>[]> {
   const { readdirSync } = await import("node:fs");
   const dir = new URL("./handlers/", import.meta.url);
   let files: string[] = [];
